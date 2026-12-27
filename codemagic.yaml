@@ -1,0 +1,23 @@
+
+workflows:
+  doctor-craft-android:
+    name: Doctor Craft Android
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    environment:
+      java: 21
+
+    scripts:
+      - name: Configure Android SDK
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+
+      - name: Build Doctor Craft ARM64 APK
+        script: |
+          chmod +x ./gradlew
+          ./gradlew :ZalithLauncher:assembleDebug -Darch=arm64
+
+    artifacts:
+      - ZalithLauncher/build/outputs/apk/**/*.apk
+      - ZalithLauncher/build/outputs/mapping/**/*.txt
