@@ -131,7 +131,7 @@ fun AboutInfoScreen(
                                 Button(
                                     onClick = { openLink(URL_SUPPORT) }
                                 ) {
-                                    Text(text = stringResource(R.string.about_sponsor))
+                                    Text(text = "Discord Support")
                                 }
                             }
                         )
@@ -148,19 +148,6 @@ fun AboutInfoScreen(
                         val launcherName = remember { launcherName() }
 
                         ButtonIconItem(
-                            icon = painterResource(R.drawable.img_sponsor),
-                            title = stringResource(R.string.about_sponsors_title),
-                            text = stringResource(R.string.about_sponsors_summary, launcherName),
-                            button = {
-                                Button(
-                                    onClick = onViewSponsors
-                                ) {
-                                    Text(text = stringResource(R.string.generic_view))
-                                }
-                            }
-                        )
-
-                        ButtonIconItem(
                             icon = painterResource(R.drawable.img_avatar_bangbang93),
                             title = "bangbang93",
                             text = stringResource(R.string.about_acknowledgements_bangbang93_text, BuildKeys.LAUNCHER_SHORT_NAME),
@@ -168,7 +155,7 @@ fun AboutInfoScreen(
                                 Button(
                                     onClick = { openLink("https://ifdian.net/a/bangbang93") }
                                 ) {
-                                    Text(text = stringResource(R.string.about_sponsor))
+
                                 }
                             }
                         )
@@ -200,7 +187,7 @@ fun AboutInfoScreen(
                                 Button(
                                     onClick = { openLink("https://www.mcimirror.top/sponsor") }
                                 ) {
-                                    Text(text = stringResource(R.string.about_sponsor))
+
                                 }
                             }
                         )
