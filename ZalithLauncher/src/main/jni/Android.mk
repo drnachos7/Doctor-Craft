@@ -173,3 +173,16 @@ LOCAL_SRC_FILES := flite_cmu_us_kal16.c
 include $(BUILD_SHARED_LIBRARY)
 
 LOCAL_PATH := $(HERE_PATH)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := discord_partner_sdk
+LOCAL_SRC_FILES := discord/libdiscord_partner_sdk.so
+include $(PREBUILT_SHARED_LIBRARY)
+
+include $(CLEAR_VARS)
+LOCAL_MODULE := doctorcraft_discord
+LOCAL_SRC_FILES := discord/discord_presence.cpp
+LOCAL_C_INCLUDES := $(LOCAL_PATH)/discord
+LOCAL_SHARED_LIBRARIES := discord_partner_sdk
+LOCAL_LDLIBS := -llog
+include $(BUILD_SHARED_LIBRARY)

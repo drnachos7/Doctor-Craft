@@ -302,13 +302,24 @@ class GameLauncher(
 
         tryStartTouchProxy()
 
-        return launchJvm(
-            context = activity,
-            jvmArgs = launchArgs,
-            userHome = version.getGameHome(),
-            userArgs = customArgs,
-            screenSize = screenSize
-        )
+        return try {
+            runCatching {
+                com.movtery.zalithlauncher.bridge.DiscordPresence.start(
+                    version.getVersionName()
+                )
+            }
+            launchJvm(
+                context = activity,
+                jvmArgs = launchArgs,
+                userHome = version.getGameHome(),
+                userArgs = customArgs,
+                screenSize = screenSize
+            )
+        } finally {
+            runCatching {
+                com.movtery.zalithlauncher.bridge.DiscordPresence.stop()
+            }
+        }
     }
 
     override fun getRuntimeLibraryPath(): String {
