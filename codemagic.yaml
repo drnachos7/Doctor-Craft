@@ -1,23 +1,30 @@
 
-workflows:
-  doctor-craft-android:
-    name: Doctor Craft Android
-    max_build_duration: 120
-    instance_type: mac_mini_m2
+        scripts:
+          - name: Configure Android SDK
+            script: |
+              echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
 
-    environment:
-      java: 21
+          - name: Clean Doctor Craft build
+            script: |
+              chmod +x ./gradlew
+              ./gradlew --stop || true
+              ./gradlew clean
 
-    scripts:
-      - name: Configure Android SDK
-        script: |
-          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
+          - name: Build fresh ARM64 APK
+            script: |
+              ./gradlew :ZalithLauncher:assembleDebug \
+                -Darch=arm64 \
+                --no-build-cache \
+                --no-configuration-cache \
+                --no-parallel
 
-      - name: Build Doctor Craft ARM64 APK
-        script: |
-          chmod +x ./gradlew
-          ./gradlew :ZalithLauncher:assembleDebug -Darch=arm64
-
-    artifacts:
-      - ZalithLauncher/build/outputs/apk/**/*.apk
-      - ZalithLauncher/build/outputs/mapping/**/*.txt
+          - name: Verify APK integrity and signature
+            script: |
+              set -e
+              APK="$(find ZalithLauncher/build/outputs/apk -name '*.apk' -type f | head -n 1)"
+              test -n "$APK"
+              echo "Checking: $APK"
+              unzip -t "$APK"
+              APKSIGNER="$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner -type f | sort | tail -n 1)"
+              "$APKSIGNER" verify --verbose "$APK"
+              shasum -a 256 "$APK"
