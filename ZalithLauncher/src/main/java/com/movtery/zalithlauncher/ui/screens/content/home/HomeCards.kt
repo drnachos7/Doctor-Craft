@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import com.movtery.zalithlauncher.ui.screens.content.home.server.LocalServerCardQuickPlay
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -99,6 +100,44 @@ object HomeCards {
     fun systemCards(): List<SystemCard> = buildList {
         if (BuildConfig.DEBUG) {
             add(debugWarningCard())
+        }
+        add(suggestedServersCard())
+    }
+
+    /** Doctor Craft: suggested servers, tap one to join */
+    private fun suggestedServersCard() = SystemCard(id = "system_suggested_servers") {
+        val quickPlay = LocalServerCardQuickPlay.current
+        val servers = listOf(
+            "Hypixel" to "mc.hypixel.net",
+            "Wynncraft" to "play.wynncraft.com",
+            "MCC Island" to "play.mccisland.net"
+        )
+        BackgroundCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Suggested servers",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                servers.forEach { (name, address) ->
+                    androidx.compose.material3.FilledTonalButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { quickPlay(null, address) }
+                    ) {
+                        Text(text = "$name  •  $address")
+                    }
+                }
+                Text(
+                    modifier = Modifier.alpha(0.8f),
+                    text = "Doctor Craft is an Unofficial Modified Version",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 
