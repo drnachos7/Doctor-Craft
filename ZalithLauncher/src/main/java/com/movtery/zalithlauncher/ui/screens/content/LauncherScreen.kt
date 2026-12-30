@@ -198,6 +198,15 @@ fun LauncherScreen(
                 }
             }
 
+            // Doctor Craft background
+            androidx.compose.foundation.Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = androidx.compose.ui.res.painterResource(com.movtery.zalithlauncher.R.drawable.dc_banner),
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                alpha = 0.3f
+            )
+
             // 内容区域
             Row(modifier = Modifier.fillMaxSize()) {
                 // ActionMenu 对接到了 Start，留出空位
@@ -555,7 +564,8 @@ private fun PetModelContent(
         arm = armModel,
         yaw = yaw,
         lightAzimuth = lightAzimuth,
-        animation = PetAnimation.Idle,
+        animation = PetAnimation.Walking,
+        animationSpeed = 0.8f,
         tapReaction = PetTapReaction.Interact,
         dragYaw = false
     )
