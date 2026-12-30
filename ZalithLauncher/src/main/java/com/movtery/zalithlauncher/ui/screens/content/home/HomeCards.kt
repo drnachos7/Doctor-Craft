@@ -38,6 +38,7 @@ import com.movtery.cardgrid.model.CardType
 import com.movtery.zalithlauncher.BuildConfig
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.version.multiplayer.resolve
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.screens.content.home.server.ServerCardContent
 import com.movtery.zalithlauncher.ui.screens.content.home.version.VersionCardContent
@@ -98,7 +99,50 @@ object HomeCards {
 
     /** 系统卡片（不可变更） */
     fun systemCards(): List<SystemCard> = buildList {
+        add(heroCard())
         add(suggestedServersCard())
+    }
+
+    /** Doctor Craft: banner header */
+    private fun heroCard() = SystemCard(id = "system_hero") {
+        BackgroundCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge
+        ) {
+            androidx.compose.foundation.Image(
+                modifier = Modifier.fillMaxWidth(),
+                painter = androidx.compose.ui.res.painterResource(R.drawable.dc_banner),
+                contentDescription = "Doctor Craft Launcher",
+                contentScale = androidx.compose.ui.layout.ContentScale.FillWidth
+            )
+            Text(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                text = "Your Minecraft. Your Way.",
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
+    }
+
+    /** null while checking, then the server status */
+    @Composable
+    private fun serverStatus(address: String): String {
+        val status = androidx.compose.runtime.produceState<String?>(null, address) {
+            while (true) {
+                value = try {
+                    val result = com.movtery.zalithlauncher.game.version.multiplayer.pingServer(
+                        com.movtery.zalithlauncher.utils.network.ServerAddress.parse(address).resolve()
+                    )
+                    val online = result.status.players?.online
+                    if (online != null) "🟢 Online ($online)" else "🟢 Online"
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    "🔴 Offline"
+                }
+                kotlinx.coroutines.delay(60_000L)
+            }
+        }
+        return status.value ?: "🟡 Checking"
     }
 
     /** Doctor Craft: suggested servers, tap one to join */
@@ -126,7 +170,8 @@ object HomeCards {
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { quickPlay(null, address) }
                     ) {
-                        Text(text = "$name  •  $address")
+                        Text(text = name, modifier = Modifier.weight(1f))
+                        Text(text = serverStatus(address))
                     }
                 }
                 Text(
